@@ -11,9 +11,13 @@ import { NICHE } from '@/config/niche'
 // Trigger: Vercel Cron hits GET /api/digest?run=1 once a day (see
 // vercel.json). A plain GET with no run=1 returns a preview only —
 // counts plus masked emails — and sends nothing, so the route can be
-// opened safely to check it is alive. Sending never takes an address
-// from the request: the recipient is always ADMIN_EMAIL, falling back
-// to John's inbox, and the sender is the verified domain.
+// opened safely to check it is alive. Sending requires proof the
+// request came from Vercel Cron: the cron always sends the
+// x-vercel-cron header. A bare ?run=1 from anyone else is also a
+// preview, never a send — otherwise anyone on the internet could fire
+// an email to John. Sending never takes an address from the request:
+// the recipient is always ADMIN_EMAIL, falling back to John's inbox,
+// and the sender is the verified domain.
 //
 // Outcome logging follows the quiz-submit lesson: the Resend SDK
 // returns API rejections as result.error instead of throwing, so the
@@ -90,8 +94,15 @@ export async function GET(req: Request) {
         const url = new URL(req.url)
         const cronHeader = req.headers.get('x-vercel-cron')
         const cronAgent = (req.headers.get('user-agent') || '').includes('vercel-cron')
-        const shouldSend = url.searchParams.get('run') === '1' || !!cronHeader || cronAgent
+        const isCron = !!cronHeader || cronAgent
+        const wantsSend = url.searchParams.get('run') === '1'
+        // Send only when the request proves it came from Vercel Cron.
+        // ?run=1 on its own is not proof — anyone can type it.
+        const shouldSend = wantsSend && isCron
         if (!shouldSend) {
+            if (wantsSend) {
+                console.warn('digest: send refused — ?run=1 without Vercel Cron proof')
+            }
             // Preview only: counts plus masked emails, nothing sent.
             return NextResponse.json({
                 preview: true,
