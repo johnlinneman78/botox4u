@@ -695,7 +695,9 @@ export default function ProviderProfileClient({ provider, themes, cityAvgCost = 
                                     </span>
                                 </div>
                                 <span className="font-display font-medium" style={{ fontSize: '19px', color: 'var(--color-espresso)' }}>
-                                    {formatCurrency(Number(provider.clinic_posted_price_per_unit))}/{NICHE.priceUnit.split(' ').slice(-1)}
+                                    {provider.clinic_posted_price_max_per_unit != null
+                                        ? `$${Number(provider.clinic_posted_price_per_unit).toFixed(2)}–$${Number(provider.clinic_posted_price_max_per_unit).toFixed(2)}/${NICHE.priceUnit.split(' ').slice(-1)}`
+                                        : `${formatCurrency(Number(provider.clinic_posted_price_per_unit))}/${NICHE.priceUnit.split(' ').slice(-1)}`}
                                 </span>
                             </div>
                         </RevealOnScroll>

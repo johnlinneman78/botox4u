@@ -34,6 +34,28 @@ export async function updateProviderProfile(formData: FormData) {
             updates.clinic_posted_price_at = new Date().toISOString();
         }
 
+        // Range top (Dec 16, 2026): the optional second price box on
+        // the edit form. A clinic that publishes a price range (e.g.
+        // $12.60–$14.50/unit) gets its top end stored in enriched_attrs
+        // until the clinic_posted_price_max_per_unit column is applied
+        // (supabase/migrations/20261216_clinic_posted_price_range.sql).
+        // An emptied box clears the range.
+        if (formData.has('price_per_unit_max')) {
+            const { data: existing } = await supabase
+                .from('providers')
+                .select('enriched_attrs')
+                .eq('id', providerId)
+                .single();
+            const enriched_attrs = existing?.enriched_attrs || {};
+            const priceMax = parseFloat(formData.get('price_per_unit_max') as string);
+            if (!isNaN(priceMax) && priceMax > 0) {
+                enriched_attrs.clinic_posted_price_max_per_unit = priceMax;
+            } else {
+                delete enriched_attrs.clinic_posted_price_max_per_unit;
+            }
+            updates.enriched_attrs = enriched_attrs;
+        }
+
         const { error } = await supabase
             .from('providers')
             .update(updates)
@@ -217,6 +239,17 @@ export async function claimProviderProfile(formData: FormData) {
 
         // Merge with existing enriched_attrs
         const enriched_attrs = existing?.enriched_attrs || {}
+
+        // Range top (Dec 16, 2026): optional second price box, same
+        // storage as updateProviderProfile. An emptied box clears it.
+        if (formData.has('price_per_unit_max')) {
+            const priceMax = parseFloat(formData.get('price_per_unit_max') as string);
+            if (!isNaN(priceMax) && priceMax > 0) {
+                enriched_attrs.clinic_posted_price_max_per_unit = priceMax;
+            } else {
+                delete enriched_attrs.clinic_posted_price_max_per_unit;
+            }
+        }
         if (philosophy) {
             enriched_attrs.philosophy = philosophy
         }

@@ -97,6 +97,19 @@ export function EditForm({ provider, initialNpi, initialEmail }: { provider: any
                                 placeholder="12.00"
                             />
                         </div>
+                        <label className="text-sm font-bold text-[#3D2B1F] uppercase tracking-wider block pt-4">Top of Range ($, optional)</label>
+                        <div className="relative">
+                            <span className="absolute left-6 top-1/2 -translate-y-1/2 text-[#3D2B1F]/60 font-bold">$</span>
+                            <input
+                                type="number"
+                                name="price_per_unit_max"
+                                step="0.01"
+                                defaultValue={provider.clinic_posted_price_max_per_unit ?? ''}
+                                className="w-full pl-12 pr-6 py-4 rounded-2xl border border-white/[0.08] bg-[#3D2B1F]/5 focus:bg-[#3D2B1F]/5 focus:ring-4 focus:ring-[#C9A96E]/10 outline-none transition-all text-lg text-[#3D2B1F] placeholder-gray-600"
+                                placeholder="14.50"
+                            />
+                        </div>
+                        <p className="text-xs text-[#3D2B1F]/60 font-light">Only if your price is a range. Leave blank for one flat price.</p>
                     </div>
                     <div className="bg-[#3D2B1F]/5 p-6 rounded-2xl border border-[#3D2B1F]/10 flex items-center justify-center">
                         <p className="text-xs text-[#3D2B1F]/60 text-center font-light">
