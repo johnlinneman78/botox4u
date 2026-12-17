@@ -22,6 +22,17 @@ export function formatCurrency(amount: number): string {
     }).format(amount)
 }
 
+// Clinic-posted price as displayed with the "Price posted by the clinic"
+// label: a two-decimal range ("$12.60–$14.50") when the clinic posted a
+// top end, otherwise the single price in the standard formatCurrency
+// style. Matches the provider page's range rendering exactly.
+export function formatClinicPostedPrice(perUnit: number, maxPerUnit?: number | null): string {
+    if (maxPerUnit != null) {
+        return `$${Number(perUnit).toFixed(2)}–$${Number(maxPerUnit).toFixed(2)}`
+    }
+    return formatCurrency(perUnit)
+}
+
 export function formatPhoneNumber(phone: string): string {
     const cleaned = phone.replace(/\D/g, '')
     const match = cleaned.match(/^(\d{3})(\d{3})(\d{4})$/)

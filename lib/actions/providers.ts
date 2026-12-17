@@ -72,7 +72,7 @@ export async function getProvidersWithSearch(filters: {
         .select(`
             id, name, slug, business_type, address, city, state,
             listing_tier, verified, price_per_unit, website, phone,
-            clinic_posted_price_per_unit, clinic_posted_price_at,
+            clinic_posted_price_per_unit, clinic_posted_price_max_per_unit, clinic_posted_price_at,
             lat, lng, hero_image_url,
             rating, average_rating, review_count, 
             services_offered, credentials, description,
@@ -207,11 +207,12 @@ export async function getProvidersWithSearch(filters: {
             pricePerUnit: p.price_per_unit || p.botox_price_per_unit || p.enriched_attrs?.price_per_unit_botox,
             clinic_posted_price_per_unit: p.clinic_posted_price_per_unit ?? null,
             clinic_posted_price_at: p.clinic_posted_price_at ?? null,
-            // Top of a clinic-posted price range (Dec 16, 2026). Stored in
-            // enriched_attrs until the clinic_posted_price_max_per_unit
-            // column is applied (see supabase/migrations/
-            // 20261216_clinic_posted_price_range.sql).
-            clinic_posted_price_max_per_unit: p.enriched_attrs?.clinic_posted_price_max_per_unit ?? null,
+            // Top of a clinic-posted price range (Dec 16, 2026). The
+            // clinic_posted_price_max_per_unit column is applied (see
+            // supabase/migrations/20261216_clinic_posted_price_range.sql);
+            // enriched_attrs remains as a fallback for any row not yet
+            // backfilled.
+            clinic_posted_price_max_per_unit: p.clinic_posted_price_max_per_unit ?? p.enriched_attrs?.clinic_posted_price_max_per_unit ?? null,
             minTreatmentPrice: p.min_treatment_price,
             latitude: p.lat || 0,
             longitude: p.lng || 0,
@@ -394,7 +395,7 @@ export async function getTopScoringProviders(limit: number = 6, userLat?: number
                 price_per_unit: p.price_per_unit || p.botox_price_per_unit || p.enriched_attrs?.price_per_unit_botox,
                 clinic_posted_price_per_unit: p.clinic_posted_price_per_unit ?? null,
                 clinic_posted_price_at: p.clinic_posted_price_at ?? null,
-                clinic_posted_price_max_per_unit: p.enriched_attrs?.clinic_posted_price_max_per_unit ?? null,
+                clinic_posted_price_max_per_unit: p.clinic_posted_price_max_per_unit ?? p.enriched_attrs?.clinic_posted_price_max_per_unit ?? null,
                 imageUrl: (() => {
                     const url = p.hero_image_url || p.image_url;
                     if (!url || url.includes('placeholder') || url.includes('unsplash.com')) return null;
@@ -613,7 +614,7 @@ export async function getProviderBySlug(slug: string) {
         price_per_unit: data.price_per_unit || data.botox_price_per_unit || data.enriched_attrs?.price_per_unit_botox,
         clinic_posted_price_per_unit: data.clinic_posted_price_per_unit ?? null,
         clinic_posted_price_at: data.clinic_posted_price_at ?? null,
-        clinic_posted_price_max_per_unit: data.enriched_attrs?.clinic_posted_price_max_per_unit ?? null,
+        clinic_posted_price_max_per_unit: data.clinic_posted_price_max_per_unit ?? data.enriched_attrs?.clinic_posted_price_max_per_unit ?? null,
 
         // Warning & Scoring Fields
         warning_flag: data.warning_flag || false,

@@ -7,7 +7,7 @@ import { motion, AnimatePresence, Variants } from 'framer-motion'
 import { EnrichedProvider } from '@/lib/types/enrichment'
 import { track, providerParams } from '@/lib/analytics'
 import { LeadForm } from './LeadForm'
-import { formatCurrency, businessTypeLabel } from '@/lib/utils'
+import { formatCurrency, formatClinicPostedPrice, businessTypeLabel } from '@/lib/utils'
 import { isFeatured } from '@/lib/featured-listings'
 import { npiBadgeFor } from '@/lib/npi-badge'
 
@@ -339,7 +339,7 @@ export function EnhancedProviderCard({ provider, cityAvgCost }: EnhancedProvider
                         )}
                         {provider.clinic_posted_price_per_unit != null && (
                             <div className="font-sans text-[12px] text-[#A89B8C] mt-1">
-                                Price posted by the clinic: {formatCurrency(provider.clinic_posted_price_per_unit)}/unit
+                                Price posted by the clinic: {formatClinicPostedPrice(provider.clinic_posted_price_per_unit, provider.clinic_posted_price_max_per_unit)}/unit
                                 {provider.clinic_posted_price_at ? ` · ${new Date(provider.clinic_posted_price_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Los_Angeles' })}` : ''}
                             </div>
                         )}
