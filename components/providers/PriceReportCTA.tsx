@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { PriceReportWidget } from '@/components/providers/PriceReportWidget'
+import { PriceAlertSignup } from '@/components/providers/PriceAlertSignup'
+import { ContributorBadges } from '@/components/providers/ContributorBadges'
 
 // Price-report call to action — price-guide phase 1.
 //
@@ -96,6 +98,17 @@ export function PriceReportCTA({
                     />
                 </div>
             )}
+
+            {/* "I need a price" alert (Dec 16, 2026): only where the
+                listing has no published price — the visitor who has not
+                been treated here gets told when a price lands. */}
+            {variant === 'missing-price' && (
+                <PriceAlertSignup providerId={providerId} providerName={providerName} city={city} state={state} />
+            )}
+
+            {/* Earned contributor badges (Dec 16, 2026): renders
+                nothing until this device has shared a price. */}
+            <ContributorBadges />
         </div>
     )
 }

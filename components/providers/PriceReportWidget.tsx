@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card'
 import { track } from '@/lib/analytics'
 import { contributorKey } from '@/lib/price-pool-seed'
+import { recordReport, type ContributorState } from '@/lib/contributor-badges'
 
 // Anonymous "What did you pay?" widget — price-guide phase 1.
 //
@@ -112,6 +113,9 @@ export function PriceReportWidget({
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [isSuccess, setIsSuccess] = useState(false)
     const [guideSent, setGuideSent] = useState(false)
+    // Earned contributor badge state (device-local, see
+    // lib/contributor-badges.ts). Set once, on a successful submit.
+    const [badgeState, setBadgeState] = useState<ContributorState | null>(null)
     const [error, setError] = useState<string | null>(null)
 
     const viewSentRef = useRef(false)
@@ -248,6 +252,14 @@ export function PriceReportWidget({
                 return
             }
             setGuideSent(Boolean(data.guide_sent))
+            // Earned contributor badge (Dec 16, 2026): one successful
+            // report is one step on this device's badge record. A
+            // storage failure must never break the report itself.
+            try {
+                setBadgeState(recordReport())
+            } catch {
+                // Badge bookkeeping is a thank-you, not the deliverable.
+            }
             setIsSuccess(true)
             // Seed give-to-get (Oct 28, 2026): a successful report unlocks
             // the full breakdown for that seed city + treatment in this
@@ -297,6 +309,26 @@ export function PriceReportWidget({
                                 ? 'Check your inbox. Your free pricing guide is on its way.'
                                 : 'Your guide request is saved. We will send it shortly.'}
                         </p>
+                    )}
+                    {badgeState && badgeState.count > 0 && (
+                        <div className="pt-4">
+                            {badgeState.justEarned ? (
+                                <p className="text-[#3D2B1F] leading-relaxed">
+                                    You earned the <strong>{badgeState.justEarned.label}</strong> badge —{' '}
+                                    {badgeState.count} {badgeState.count === 1 ? 'price' : 'prices'} shared on this
+                                    device.
+                                </p>
+                            ) : (
+                                <p className="text-[#3D2B1F]/70 leading-relaxed">
+                                    That is {badgeState.count} prices shared on this device.
+                                    {badgeState.next &&
+                                        ` ${badgeState.next.reports - badgeState.count} more earns the ${badgeState.next.label} badge.`}
+                                </p>
+                            )}
+                            <p className="text-sm text-[#3D2B1F]/50 leading-relaxed pt-1">
+                                Badges live on this device only. They are a thank-you, not an account.
+                            </p>
+                        </div>
                     )}
                 </CardContent>
             </Card>
