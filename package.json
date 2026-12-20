@@ -1,20 +1,4 @@
 {
-  "name": "verifiedaesthetics",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "notion:populate": "node scripts/populate_notion_data.js",
-    "notion:sync": "node scripts/daily_notion_sync.js",
-    "notion:update": "node scripts/notion_update.js",
-    "notion:import-keywords": "node scripts/keyword_import.js",
-    "notion:link-pages": "node scripts/auto_link_pages.js",
-    "notion:setup-advanced": "node scripts/create_advanced_databases.js",
-    "mcp:start": "node mcp-server/index.js"
-  },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
     "@react-google-maps/api": "^2.20.5",
@@ -22,6 +6,7 @@
     "@supabase/auth-helpers-nextjs": "^0.10.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.45.0",
+    "@vercel/analytics": "^1.5.0",
     "axios": "^1.7.7",
     "cheerio": "^1.2.0",
     "clsx": "^2.1.1",
@@ -52,5 +37,21 @@
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5"
-  }
+  },
+  "name": "verifiedaesthetics",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev",
+    "lint": "eslint",
+    "mcp:start": "node mcp-server/index.js",
+    "notion:import-keywords": "node scripts/keyword_import.js",
+    "notion:link-pages": "node scripts/auto_link_pages.js",
+    "notion:populate": "node scripts/populate_notion_data.js",
+    "notion:setup-advanced": "node scripts/create_advanced_databases.js",
+    "notion:sync": "node scripts/daily_notion_sync.js",
+    "notion:update": "node scripts/notion_update.js",
+    "start": "next start"
+  },
+  "version": "0.1.0"
 }

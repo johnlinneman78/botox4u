@@ -7,6 +7,7 @@ import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import GoogleAnalytics from '@/components/seo/GoogleAnalytics'
 import Script from 'next/script'
+import { Analytics } from '@vercel/analytics/next'
 
 // Nov 11, 2026: every page renders on demand so this middleware — including
 // the Singapore geo block — runs on every request. Static and ISR pages were
@@ -112,6 +113,7 @@ export default function RootLayout({
         <main className="min-h-screen">{children}</main>
         <Footer />
         <ExitIntentModal />
+        <Analytics />
       </body>
     </html>
   )
