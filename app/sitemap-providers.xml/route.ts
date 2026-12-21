@@ -11,21 +11,26 @@ export async function GET() {
 
     const baseUrl = NICHE.baseUrl
 
-    // Only providers matched to a real Google listing. Rows without a place ID
-    // were never confirmed to exist. Note: the providers table has no
-    // updated_at column (selecting it made this query fail), so lastmod uses
-    // the most recent enrichment or creation date.
+    // Note: the providers table has no updated_at column (selecting it
+    // made this query fail), so lastmod uses the most recent enrichment
+    // or creation date.
     // Supabase/PostgREST returns at most 1,000 rows per request, which
     // silently capped this sitemap at exactly 1,000 URLs while the site
     // has ~1,050 providers. Page through all rows in slug order until a
     // short page comes back, so every provider is listed.
+    //
+    // No google_place_id filter: real listings added by hand (MarSha
+    // MedSpa, Garner NC and Medrein, Southlake TX, both Dec 2026) have
+    // no Google place ID, and the old filter kept them out of the
+    // sitemap even after the row cap was lifted. Every row in the
+    // providers table has a live /provider/<slug> page, so all of
+    // them are listed here.
     const providers: any[] = []
     const pageSize = 1000
     for (let from = 0; ; from += pageSize) {
         const { data: page, error } = await supabase
             .from('providers')
             .select('slug, created_at, enriched_at, npi_verified_at')
-            .not('google_place_id', 'is', null)
             .order('slug', { ascending: true })
             .range(from, from + pageSize - 1)
 
