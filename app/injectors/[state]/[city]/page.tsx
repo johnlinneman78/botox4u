@@ -144,13 +144,32 @@ export default async function CityPage({ params, searchParams }: CityPageProps) 
         { name: cityName, item: `/${NICHE.baseSlug}/${stateCode.toLowerCase()}/${cityName.toLowerCase().replace(/\s+/g, '-')}` }
     ])
 
-    const faqSchema = generateFAQPageSchema(
-        cityName,
-        stateCode,
-        stats?.avgCost != null ? stats.avgCost - 2 : null,
-        stats?.avgCost != null ? stats.avgCost + 2 : null,
-        providers.length
-    )
+    // FAQ schema must state the same prices the page itself shows.
+    // The visible provider cards list clinic-posted per-unit prices, so
+    // the FAQ range is built from those posted prices (and any known
+    // per-unit prices) — not only from stats.avgCost, which is derived
+    // from price_per_unit alone and misses clinic-posted prices (the
+    // Austin page lists posted prices while its FAQ schema used to say
+    // prices were not published).
+    const postedPrices = providers
+        .flatMap((p: any) => [p.clinic_posted_price_per_unit, p.price_per_unit])
+        .map((v: any) => Number(v))
+        .filter((v: number) => !isNaN(v) && v > 0)
+    const faqSchema = postedPrices.length > 0
+        ? generateFAQPageSchema(
+            cityName,
+            stateCode,
+            Math.min(...postedPrices),
+            Math.max(...postedPrices),
+            providers.length
+        )
+        : generateFAQPageSchema(
+            cityName,
+            stateCode,
+            stats?.avgCost != null ? stats.avgCost - 2 : null,
+            stats?.avgCost != null ? stats.avgCost + 2 : null,
+            providers.length
+        )
 
     const hasPublishedPrice = stats?.avgCost != null
 

@@ -80,7 +80,7 @@ export async function GET(req: Request) {
             `  - ${ptTime(l.created_at)} — ${l.email} (${l.treatment_type || 'treatment'}, ${l.city || 'unknown tier'} tier)`)
 
         const body = [
-            `InjectorIndex daily digest — ${ptDate(new Date())} (last 24 hours)`,
+            `Verified Aesthetics daily digest — ${ptDate(new Date())} (last 24 hours)`,
             '',
             `Quote requests: ${quotes.length}`,
             ...(quoteLines.length ? quoteLines : ['  (none)']),
@@ -125,9 +125,9 @@ export async function GET(req: Request) {
         const to = process.env.ADMIN_EMAIL?.trim() || 'urielpro78@gmail.com'
         const sender = process.env.FROM_EMAIL?.trim() || NICHE.outreach.senderEmail
         const { data: sent, error: sendError } = await resend.emails.send({
-            from: `InjectorIndex <${sender}>`,
+            from: `Verified Aesthetics <${sender}>`,
             to: [to],
-            subject: `InjectorIndex daily digest — ${ptDate(new Date())} (${quotes.length} quotes, ${quizzes.length} quizzes)`,
+            subject: `Verified Aesthetics daily digest — ${ptDate(new Date())} (${quotes.length} quotes, ${quizzes.length} quizzes)`,
             text: body,
         })
         if (sendError) {

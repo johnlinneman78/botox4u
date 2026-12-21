@@ -19,8 +19,7 @@ export const generateMedicalClinicSchema = (provider: any) => {
         "@context": "https://schema.org",
         "@type": ["MedicalBusiness", "HealthAndBeautyBusiness", "LocalBusiness"],
         "name": provider.name,
-        "description": provider.bio || provider.ai_description || `Top-rated aesthetic provider specializing in ${NICHE.name} treatments in ${provider.city}. Ranked by Clarity Score™ independent data.`,
-        "image": provider.hero_image_url || provider.imageUrl,
+        "description": provider.bio || provider.ai_description || `Aesthetic provider specializing in ${NICHE.name} treatments in ${provider.city}. Ranked by Clarity Score™ independent data.`,
         "telephone": provider.phone,
         "url": `https://www.verifiedaesthetics.com/provider/${provider.slug}`,
         "address": {
@@ -31,11 +30,19 @@ export const generateMedicalClinicSchema = (provider: any) => {
             "postalCode": provider.zip_code,
             "addressCountry": "US"
         },
-        "priceRange": provider.price_per_unit ? `$${provider.price_per_unit}/unit` : "$$",
         "medicalSpecialty": "CosmeticDermatology",
-        "currenciesAccepted": "USD",
-        "paymentAccepted": "Cash, Credit Card",
     };
+
+    // Only fields backed by real provider data: an image when the
+    // provider actually has one (never "image": null), and a price
+    // range only when a per-unit price is actually known. No default
+    // priceRange and no payment-accepted fields are emitted.
+    if (provider.hero_image_url || provider.imageUrl) {
+        schema.image = provider.hero_image_url || provider.imageUrl;
+    }
+    if (provider.price_per_unit) {
+        schema.priceRange = `$${provider.price_per_unit}/unit`;
+    }
 
     // Geo coordinates for map association + LLM location grounding
     if (provider.lat && provider.lng) {
@@ -92,28 +99,6 @@ export const generateMedicalClinicSchema = (provider: any) => {
     }
 
     return schema;
-};
-
-export const generateReviewSchema = (provider: any) => {
-    // Only publish our editorial score when there is one; never a default.
-    if (typeof provider.score_total !== 'number') return null
-    return {
-        "@context": "https://schema.org",
-        "@type": "Review",
-        "itemReviewed": {
-            "@type": "MedicalBusiness",
-            "name": provider.name
-        },
-        "reviewRating": {
-            "@type": "Rating",
-            "ratingValue": provider.score_total,
-            "bestRating": "100"
-        },
-        "author": {
-            "@type": "Organization",
-            "name": "VerifiedAesthetics.com"
-        }
-    };
 };
 
 export const generateBreadcrumbSchema = (items: { name: string; item: string }[]) => {

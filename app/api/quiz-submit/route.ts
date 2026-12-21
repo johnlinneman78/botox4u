@@ -89,11 +89,11 @@ export async function POST(req: Request) {
                 // nothing on failure — the Oct 23 11:59 PM outage was
                 // invisible for exactly this reason.
                 const { data: sent, error: sendError } = await resend.emails.send({
-                    from: `InjectorIndex <${sender}>`,
+                    from: `Verified Aesthetics <${sender}>`,
                     to: [notifyTo],
                     subject: `New quiz signup: ${email}`,
                     text: [
-                        'New pricing-quiz signup on InjectorIndex.',
+                        'New pricing-quiz signup on Verified Aesthetics.',
                         `Email: ${email}`,
                         `Treatment: ${treatment}`,
                         `City tier: ${cityTier}`,

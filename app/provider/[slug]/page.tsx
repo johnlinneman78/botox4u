@@ -4,7 +4,7 @@ import { getProviderBySlug, getProvidersWithSearch, getCityStats } from '@/lib/a
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import { NICHE } from '@/config/niche'
-import { JsonLd, generateMedicalClinicSchema, generateBreadcrumbSchema, generateReviewSchema } from '@/components/seo/JsonLd'
+import { JsonLd, generateMedicalClinicSchema, generateBreadcrumbSchema } from '@/components/seo/JsonLd'
 import { analyzeReviewThemes } from '@/components/providers/SemanticInsights'
 import { formatCurrency, businessTypeLabel } from '@/lib/utils'
 import ProviderProfileClient from '@/components/providers/ProviderProfileClient'
@@ -78,18 +78,13 @@ export default async function ProviderProfilePage({ params }: ProviderProfilePro
     }
 
     const schema = generateMedicalClinicSchema(provider)
-    const reviewSchema = generateReviewSchema(provider)
     const reviews = provider.top_reviews || provider.reviews || []
     const themes = analyzeReviewThemes(reviews)
 
+    // No Review JSON-LD is emitted for clinic pages: the Clarity Score
+    // is this site's own score, not a patient review, so it must not be
+    // presented as review markup.
     const enhancedSchema = { ...schema }
-    if (themes.totalAnalyzed > 0 && themes.strengths.length > 0) {
-        (enhancedSchema as any).review = themes.strengths.slice(0, 3).map((theme: any) => ({
-            "@type": "Review",
-            "reviewBody": `${theme.label} (mentioned in ${theme.percentage}% of ${themes.totalAnalyzed} analyzed reviews)`,
-            "author": { "@type": "Organization", "name": "VerifiedAesthetics Clarity Score™ Semantic Analysis" }
-        }))
-    }
 
     const breadcrumbs = generateBreadcrumbSchema([
         { name: 'Home', item: '/' },
@@ -112,9 +107,13 @@ export default async function ProviderProfilePage({ params }: ProviderProfilePro
                 "name": `How much does Botox cost with ${provider.name} in ${provider.city}?`,
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": provider.price_per_unit
-                        ? `Botox with ${provider.name} in ${provider.city} is listed at $${provider.price_per_unit} per unit.`
-                        : `Prices vary by clinic — ${provider.name} does not publish a per-unit price here. Ask the clinic directly for a per-unit quote tailored to your treatment goals.`
+                    "text": provider.clinic_posted_price_per_unit != null
+                        ? provider.clinic_posted_price_max_per_unit != null
+                            ? `Price posted by the clinic: $${Number(provider.clinic_posted_price_per_unit).toFixed(2)}–$${Number(provider.clinic_posted_price_max_per_unit).toFixed(2)} per unit.`
+                            : `Price posted by the clinic: $${provider.clinic_posted_price_per_unit} per unit.`
+                        : provider.price_per_unit
+                            ? `Botox with ${provider.name} in ${provider.city} is listed at $${provider.price_per_unit} per unit.`
+                            : `Prices vary by clinic — ${provider.name} does not publish a per-unit price here. Ask the clinic directly for a per-unit quote tailored to your treatment goals.`
                 }
             },
             {
@@ -139,7 +138,6 @@ export default async function ProviderProfilePage({ params }: ProviderProfilePro
     return (
         <main className="min-h-screen bg-[var(--color-bg)]">
             <JsonLd data={enhancedSchema} />
-            {reviewSchema && <JsonLd data={reviewSchema} />}
             <JsonLd data={breadcrumbs} />
             <JsonLd data={faqSchema} />
 
