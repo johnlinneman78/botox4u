@@ -8,7 +8,7 @@ export default function Footer() {
 
     const browseLinks = [
         { href: '/find-providers', label: 'All Providers' },
-        { href: '/treatments', label: 'By Treatment' },
+        { href: '/find-providers', label: 'By Treatment' },
         { href: '/find-providers?sort=rating', label: 'Top Rated' },
         { href: '/find-providers?q=natural', label: 'Natural Results' },
         { href: '/quiz', label: `${NICHE.name} Price Quiz` },

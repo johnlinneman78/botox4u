@@ -31,6 +31,25 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        // Footer "By Treatment" link pointed at /treatments from every
+        // page, but no /treatments index route exists (only
+        // /treatments/[treatment]/[state]/[slug]), so it 404'd sitewide.
+        // Found in the Dec 23, 2026 indexing audit.
+        source: '/treatments',
+        destination: '/find-providers',
+        permanent: true,
+      },
+      {
+        // Dead seed URL: a merged bad listing ("Elevated by East" +
+        // "Lake Tapia Aesthetics", Dallas) whose provider row no longer
+        // exists, so middleware answers 410 — yet it was still the #1
+        // page by clicks in Search Console (Dec 23, 2026). The real
+        // business is the Chicago listing; send the traffic there.
+        source: '/provider/elevated-by-east-lake-tapia-aesthetics-dallas-tx',
+        destination: '/provider/elevated-by-east-medical-aesthetics-chicago-il',
+        permanent: true,
+      },
+      {
         source: '/injectors/portland-or-pricing-guide',
         destination: '/blog/how-much-does-botox-cost-2026',
         permanent: true,
