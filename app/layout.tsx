@@ -61,6 +61,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${cormorant.variable} ${dmSans.variable}`}>
       <head>
+        <meta name="fo-verify" content="1a99ebf7-424d-4ceb-88c1-8190d2104166" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
